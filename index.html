@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>体重記録</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #c8f542;
+    --text: #f0f0f0;
+    --muted: #666;
+    --error: #ff6b6b;
+    --success: #c8f542;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .header {
+    margin-bottom: 36px;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .header .date {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  input[type="number"], input[type="text"] {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 300;
+    padding: 16px 20px;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+
+  input[type="text"] {
+    font-size: 16px;
+  }
+
+  .unit {
+    padding-right: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn:active {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+    font-weight: 400;
+  }
+
+  .status.success {
+    background: rgba(200, 245, 66, 0.1);
+    border: 1px solid rgba(200, 245, 66, 0.3);
+    color: var(--accent);
+    display: block;
+  }
+
+  .status.error {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    color: var(--error);
+    display: block;
+  }
+
+  .loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #0f0f0f;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1><span class="dot"></span>体重記録</h1>
+    <div class="date" id="today"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="field">
+    <label>体重</label>
+    <div class="input-wrap">
+      <input type="number" id="weight" placeholder="67.6" step="0.1" />
+      <span class="unit">kg</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>内臓脂肪レベル</label>
+    <div class="input-wrap">
+      <input type="number" id="visceral" placeholder="10" step="1" />
+      <span class="unit">レベル</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>体脂肪率</label>
+    <div class="input-wrap">
+      <input type="number" id="bodyfat" placeholder="20.1" step="0.1" />
+      <span class="unit">%</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>BMI</label>
+    <div class="input-wrap">
+      <input type="number" id="bmi" placeholder="21.8" step="0.1" />
+      <span class="unit">BMI</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>メモ（任意）</label>
+    <div class="input-wrap">
+      <input type="text" id="memo" placeholder="サウナ後など" />
+    </div>
+  </div>
+
+  <button class="btn" id="submitBtn" onclick="submit()">記録する</button>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+  // 今日の日付表示
+  const now = new Date();
+  const days = ['日','月','火','水','木','金','土'];
+  document.getElementById('today').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${days[now.getDay()]}）`;
+
+  const GAS_URL = "https://script.google.com/macros/s/AKfycby9a4zLnVJFdHj9HsXMSmzjz_p2kH5uEiH9v1VBxt65QiZYdrZ7gR_eHMPjkMukB40BwA/exec";
+
+  async function submit() {
+    const gasUrl = GAS_URL;
+    const weight = document.getElementById('weight').value;
+    const visceral = document.getElementById('visceral').value;
+    const bodyfat = document.getElementById('bodyfat').value;
+    const bmi = document.getElementById('bmi').value;
+    const memo = document.getElementById('memo').value;
+    const btn = document.getElementById('submitBtn');
+    const status = document.getElementById('status');
+
+    if (!gasUrl) {
+      showStatus('GAS URLを入力してください', 'error');
+      return;
+    }
+    if (!weight && !visceral && !bodyfat && !bmi) {
+      showStatus('数値を1つ以上入力してください', 'error');
+      return;
+    }
+
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading"></span>送信中...';
+    status.className = 'status';
+
+    const params = new URLSearchParams();
+    if (weight) params.append('weight', weight);
+    if (visceral) params.append('visceral', visceral);
+    if (bodyfat) params.append('bodyfat', bodyfat);
+    if (bmi) params.append('bmi', bmi);
+    if (memo) params.append('memo', memo);
+
+    const url = `${gasUrl}?${params.toString()}`;
+
+    try {
+      await fetch(url, { method: 'GET', mode: 'no-cors' });
+      showStatus('✅ 記録しました！', 'success');
+      document.getElementById('weight').value = '';
+      document.getElementById('visceral').value = '';
+      document.getElementById('bodyfat').value = '';
+      document.getElementById('bmi').value = '';
+      document.getElementById('memo').value = '';
+    } catch (e) {
+      showStatus('エラーが発生しました。URLを確認してください。', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = '記録する';
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = `status ${type}`;
+  }
+</script>
+</body>
+</html>
